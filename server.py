@@ -8,7 +8,7 @@ from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 ROOT = Path(__file__).parent
 SAMPLES = [
     ("100 Main St", "Chico", "CA", "95928", 0.0925),

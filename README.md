@@ -1,4 +1,4 @@
-# GeoVerio examples · 0.1.0
+# GeoVerio examples · 0.1.1
 
 Two small web apps with one Python server. The default mode works offline using illustrative records. No account, dependency installation, external fonts or checkout payments are required.
 
@@ -30,3 +30,7 @@ This loopback-only server is for local learning. Do not expose it through a tunn
 ## Tests
 
 Run `python -B -m unittest -v`. The tests check offline fixtures, simulated live responses, missing rates, ZIP formatting and local request boundaries without sending traffic to GeoVerio.
+
+## License
+
+[MIT](LICENSE)
