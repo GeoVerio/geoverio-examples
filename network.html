@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Network review · GeoVerio examples</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{background:#f2f6f6;color:#18262a;margin:0;font:17px/1.5 system-ui,sans-serif}
+header{background:#13272b;color:white;padding:21px 6%;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+header b{font-size:23px;letter-spacing:-1px}header span{color:#8de6ca}
+main{max-width:1150px;margin:6vh auto;padding:0 5%}a{color:#176856}
+h1{font-size:clamp(33px,5vw,58px);letter-spacing:-.052em;line-height:1.06;margin:32px 0 15px}
+p{max-width:68ch;color:#43555b}
+section{display:grid;grid-template-columns:2fr 3fr;gap:22px;margin-top:34px}
+form,article{background:white;border:1px solid #dde6e8;border-radius:16px;padding:clamp(17px,3vw,32px);min-width:0}
+input,button{font:inherit;padding:12px;border-radius:9px;border:1px solid #909d9f;width:100%;margin-top:12px}
+button{color:white;background:#09614e;border:0;cursor:pointer;font-weight:650}
+button:disabled{opacity:.6}small{font-size:14px;color:#47635a}
+h2{font-size:24px;margin:0}
+dl{margin:8px 0 0}dl div{padding:11px 0;border-bottom:1px solid #e4e9ea;display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between}
+dd{margin:0;font-weight:650;overflow-wrap:anywhere}dt{color:#4a5c62}
+@media(max-width:780px){section{grid-template-columns:1fr}}
+</style>
+<header><b><span>◇</span> Gatehouse</b><span>{{mode}}</span></header>
+<main>
+<a href="/">← Checkout demo</a>
+<h1>Sign-in review</h1>
+<p>Explore the network behind a public IP address. These signals describe a network and cannot establish a person’s identity or exact location.</p>
+<section>
+<form>
+<label for="ip">Public IP address</label>
+<input id="ip" value="8.8.8.8" autocomplete="off" required maxlength="45" spellcheck="false">
+<p><small>Offline examples include 8.8.8.8 and 1.1.1.1. Use public test inputs only.</small></p>
+<button>Inspect network →</button>
+<p id="message" role="status"></p>
+</form>
+<article><h2>Network details</h2><dl></dl>
+<p><small>Anycast can serve the same address from multiple locations. Leave missing city data unavailable.</small></p></article>
+</section>
+</main>
+<script>
+const fields={ip:"IP address",operator:"Operator",asn:"ASN",scope:"Location scope",city:"City",risk:"Risk level"};
+const form=document.querySelector('form'), field=document.querySelector('input'), statusLine=document.querySelector('#message');
+const submit=form.querySelector('button');
+function draw(row){
+ const list=document.querySelector('dl');
+ list.replaceChildren();
+ for(const [key,label] of Object.entries(fields)){
+  const pair=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+  dt.textContent=label;
+  dd.textContent=row?.[key]??(row?'Unavailable':'—');
+  pair.append(dt,dd);
+  list.append(pair);
+ }
+}
+draw(null);
+field.oninput=()=>{draw(null);statusLine.textContent=''};
+form.onsubmit=async event=>{
+ event.preventDefault();
+ draw(null);
+ submit.disabled=field.disabled=true;
+ statusLine.textContent='Checking…';
+ try{
+  const r=await fetch('/demo/network?ip='+encodeURIComponent(field.value.trim()),{headers:{'X-Demo':'1'},signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw Error();
+  draw(await r.json());
+  statusLine.textContent='Lookup complete.';
+ }catch{statusLine.textContent='Lookup unavailable. Check the example address or try again.'}
+ finally{submit.disabled=field.disabled=false}
+};
+</script>
+</html>
